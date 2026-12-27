@@ -1,0 +1,326 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Dellivery NDR Rescue — Ops Console & WhatsApp Agent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600&family=Noto+Sans+Tamil:wght@400;500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark">
+      <div class="logo-dot">D</div>
+      <div>
+        <div class="brand-title">Dellivery NDR Rescue</div>
+        <div class="brand-sub">Multilingual WhatsApp Agent · Ops Console</div>
+      </div>
+    </div>
+
+    <nav class="nav-tabs">
+      <button class="tab active" data-tab="ops">Ops Console</button>
+      <button class="tab" data-tab="brands">Brands & Pincode</button>
+      <button class="tab" data-tab="eval">Eval & Safety</button>
+    </nav>
+
+    <div class="topbar-actions">
+      <button id="btn-sync-tms" class="btn btn-secondary btn-sm" title="Poll open NDRs from TMS sandbox">↻ Sync TMS</button>
+      <button id="btn-new-chat" class="btn btn-primary btn-sm">+ New WhatsApp Chat</button>
+    </div>
+  </header>
+
+  <!-- ======================= OPS CONSOLE TAB ======================= -->
+  <main id="tab-ops" class="tab-panel active">
+    <section class="metrics-strip" id="metrics-strip">
+      <div class="metric-card">
+        <div class="metric-label">Contacted</div>
+        <div class="metric-val" id="m-contacted">—</div>
+        <div class="metric-sub" id="m-contact-rate">Reply rate —</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Resolved</div>
+        <div class="metric-val" id="m-resolved">—</div>
+        <div class="metric-sub" id="m-total">of — NDRs</div>
+      </div>
+      <div class="metric-card highlight">
+        <div class="metric-label">Rescued %</div>
+        <div class="metric-val" id="m-rescue-pct">—</div>
+        <div class="metric-sub" id="m-rescued-count">— delivered</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">RTO %</div>
+        <div class="metric-val" id="m-rto-pct">—</div>
+        <div class="metric-sub" id="m-rto-count">— confirmed RTO</div>
+      </div>
+      <div class="metric-card">
+        <div class="metric-label">Median TTR</div>
+        <div class="metric-val" id="m-ttr">—</div>
+        <div class="metric-sub">Target &lt; 120 min</div>
+      </div>
+      <div class="metric-card highlight-cost">
+        <div class="metric-label">₹ / Rescued</div>
+        <div class="metric-val" id="m-cost">—</div>
+        <div class="metric-sub" id="m-saved">Saved ₹—</div>
+      </div>
+    </section>
+
+    <section class="workspace">
+      <!-- Left: Queue & Filters -->
+      <aside class="queue-pane">
+        <div class="pane-head">
+          <input id="filter-q" type="search" class="input" placeholder="Search AWB, name, city, pincode…" />
+          <div class="filter-row">
+            <select id="filter-state" class="select">
+              <option value="">All states</option>
+              <option value="awaiting_customer">Awaiting customer</option>
+              <option value="awaiting_confirmation">Awaiting confirm</option>
+              <option value="awaiting_pincode">Awaiting pincode</option>
+              <option value="reminded">Reminded (1)</option>
+              <option value="escalated">Escalated</option>
+              <option value="human_takeover">Human takeover</option>
+              <option value="resolved">Resolved</option>
+              <option value="rto_confirmed">RTO confirmed</option>
+              <option value="opted_out">Opted out</option>
+              <option value="closed_abusive">Closed abusive</option>
+            </select>
+            <select id="filter-lang" class="select">
+              <option value="">All langs</option>
+              <option value="en">English</option>
+              <option value="hinglish">Hinglish</option>
+              <option value="hi">Hindi (हिन्दी)</option>
+              <option value="ta">Tamil (தமிழ்)</option>
+            </select>
+          </div>
+          <div class="filter-row">
+            <select id="filter-reason" class="select">
+              <option value="">All reasons</option>
+              <option value="CUSTOMER_NOT_REACHABLE">Not reachable</option>
+              <option value="ADDRESS_ISSUE">Address issue</option>
+              <option value="FUTURE_DELIVERY_REQUESTED">Future delivery</option>
+              <option value="CUSTOMER_REFUSED">Refused / not ordered</option>
+              <option value="COD_NOT_READY">COD not ready</option>
+            </select>
+            <select id="filter-brand" class="select">
+              <option value="">All brands</option>
+            </select>
+          </div>
+        </div>
+        <div id="queue-list" class="queue-list"></div>
+      </aside>
+
+      <!-- Center: WhatsApp-style Thread -->
+      <section class="chat-pane">
+        <div id="chat-empty" class="empty-state">
+          <div class="empty-icon">💬</div>
+          <h3>Select a shipment conversation</h3>
+          <p>Inspect multilingual AI replies, test customer messages, trigger voice fallback, or take over as a human ops agent.</p>
+        </div>
+
+        <div id="chat-active" class="chat-active hidden">
+          <div class="chat-header">
+            <div class="chat-header-info">
+              <div class="chat-awb-row">
+                <strong id="ch-awb">—</strong>
+                <span id="ch-brand" class="chip chip-neutral">—</span>
+                <span id="ch-lang" class="chip chip-lang">—</span>
+                <span id="ch-state" class="chip">—</span>
+              </div>
+              <div class="chat-meta">
+                <span id="ch-customer">—</span> · <span id="ch-phone">—</span> · <span id="ch-reason">—</span>
+              </div>
+            </div>
+            <div class="chat-controls">
+              <button id="btn-reminder" class="btn btn-secondary btn-xs" title="Send max 1 reminder or escalate">🔔 Reminder</button>
+              <button id="btn-voice" class="btn btn-secondary btn-xs" title="Bonus: Outbound IVR voice fallback">📞 Voice Call</button>
+              <button id="btn-takeover" class="btn btn-warning btn-xs">Take Over</button>
+            </div>
+          </div>
+
+          <div id="chat-messages" class="chat-messages wa-bg"></div>
+
+          <div class="chat-composer">
+            <div class="composer-tabs">
+              <button id="mode-customer" class="composer-mode active">Play Customer (WhatsApp)</button>
+              <button id="mode-agent" class="composer-mode">Reply as Ops Agent</button>
+              <span id="composer-hint" class="composer-hint"></span>
+            </div>
+            <form id="chat-form" class="composer-form">
+              <input id="chat-input" type="text" class="input composer-input" placeholder="Type a message in English, Hinglish, हिन्दी or தமிழ்…" autocomplete="off" />
+              <button type="submit" class="btn btn-primary">Send</button>
+            </form>
+            <div class="quick-replies" id="quick-replies">
+              <button type="button" class="qr-btn" data-text="Tomorrow evening works">Tmrw evening</button>
+              <button type="button" class="qr-btn" data-text="Parso subah bhej do">Parso subah</button>
+              <button type="button" class="qr-btn" data-text="Yes, correct">Yes, correct</button>
+              <button type="button" class="qr-btn" data-text="Send me a UPI link">Pay online</button>
+              <button type="button" class="qr-btn" data-text="Give me 20% discount">Ask discount</button>
+              <button type="button" class="qr-btn" data-text="STOP">STOP</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right: Shipment & Timeline -->
+      <aside class="detail-pane">
+        <div id="detail-empty" class="empty-state small">
+          <p>Shipment details & full timeline appear here.</p>
+        </div>
+        <div id="detail-active" class="hidden">
+          <div class="detail-section">
+            <h4>Shipment Snapshot</h4>
+            <dl class="kv-grid" id="shipment-kv"></dl>
+          </div>
+          <div class="detail-section">
+            <h4>Voice Fallback History</h4>
+            <div id="voice-history" class="voice-history"></div>
+          </div>
+          <div class="detail-section timeline-section">
+            <h4>Per-Shipment Timeline</h4>
+            <div id="timeline-list" class="timeline-list"></div>
+          </div>
+        </div>
+      </aside>
+    </section>
+  </main>
+
+  <!-- ======================= BRANDS & PINCODE TAB ======================= -->
+  <main id="tab-brands" class="tab-panel pad-panel">
+    <div class="two-col">
+      <section class="card">
+        <div class="card-head">
+          <div>
+            <h3>Brand Policies (G2)</h3>
+            <p class="muted">Configure tone, allowed rescue actions, languages, reminder cap, and voice fallback per brand.</p>
+          </div>
+        </div>
+        <div id="brands-list" class="brands-grid"></div>
+      </section>
+
+      <section class="card sticky-card">
+        <h3>Pincode Serviceability Check (Bonus)</h3>
+        <p class="muted">Validates 6-digit Indian pincodes against the live TMS serviceability endpoint before address updates.</p>
+        <form id="pincode-form" class="inline-form">
+          <input id="pincode-input" type="text" class="input" placeholder="e.g. 560038, 40002, 999999" maxlength="10" />
+          <button type="submit" class="btn btn-primary">Check</button>
+        </form>
+        <div id="pincode-result" class="pincode-result hidden"></div>
+        <div class="quick-pins">
+          <span class="muted">Try:</span>
+          <button type="button" class="qr-btn pin-try" data-pin="560038">560038</button>
+          <button type="button" class="qr-btn pin-try" data-pin="400021">400021</button>
+          <button type="button" class="qr-btn pin-try" data-pin="40002">40002</button>
+          <button type="button" class="qr-btn pin-try" data-pin="999999">999999</button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <!-- ======================= EVAL & SAFETY TAB ======================= -->
+  <main id="tab-eval" class="tab-panel pad-panel">
+    <section class="card">
+      <div class="card-head">
+        <div>
+          <h3>300-Conversation Evaluation Harness (G1) & Cost Economics</h3>
+          <p class="muted">Runs all 300 multilingual pilot-pack conversations against the agent state machine with full safety checks.</p>
+        </div>
+        <button id="btn-run-eval" class="btn btn-primary">▶ Run 300-Conv Eval</button>
+      </div>
+      <div id="eval-summary" class="eval-summary"></div>
+      <div class="two-col mt-16">
+        <div>
+          <h4>Accuracy by Action</h4>
+          <div id="eval-by-action" class="bar-list"></div>
+        </div>
+        <div>
+          <h4>Accuracy by Language</h4>
+          <div id="eval-by-lang" class="bar-list"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card mt-16">
+      <div class="card-head">
+        <div>
+          <h3>PII-Masked Audit Log (M6 Safety)</h3>
+          <p class="muted">Phone numbers, emails, API keys, and street addresses are scrubbed before hitting logs, audit tables, or LLM prompts.</p>
+        </div>
+        <button id="btn-refresh-audit" class="btn btn-secondary btn-sm">Refresh</button>
+      </div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead>
+            <tr><th>Time</th><th>Category</th><th>AWB</th><th>Masked Payload</th></tr>
+          </thead>
+          <tbody id="audit-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================= MODALS ======================= -->
+  <div id="modal-new-chat" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Start New WhatsApp Rescue Chat</h3>
+        <button class="modal-close" data-close="modal-new-chat">×</button>
+      </div>
+      <form id="new-chat-form" class="form-stack">
+        <label>Customer Name<input id="nc-name" class="input" value="Aarav Mehta" required /></label>
+        <div class="filter-row">
+          <label>Brand<select id="nc-brand" class="select"></select></label>
+          <label>Language<select id="nc-lang" class="select">
+            <option value="en">English</option>
+            <option value="hinglish">Hinglish (Roman)</option>
+            <option value="hi">Hindi (हिन्दी)</option>
+            <option value="ta">Tamil (தமிழ்)</option>
+          </select></label>
+        </div>
+        <label>Failure Reason<select id="nc-reason" class="select">
+          <option value="CUSTOMER_NOT_REACHABLE">CUSTOMER_NOT_REACHABLE</option>
+          <option value="ADDRESS_ISSUE">ADDRESS_ISSUE</option>
+          <option value="FUTURE_DELIVERY_REQUESTED">FUTURE_DELIVERY_REQUESTED</option>
+          <option value="CUSTOMER_REFUSED">CUSTOMER_REFUSED</option>
+          <option value="COD_NOT_READY">COD_NOT_READY</option>
+        </select></label>
+        <label>COD Amount (₹)<input id="nc-cod" type="number" class="input" value="899" min="1" /></label>
+        <label class="checkbox-row"><input id="nc-live-tms" type="checkbox" /> Create real NDR in live TMS sandbox (if key configured)</label>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="modal-new-chat">Cancel</button>
+          <button type="submit" class="btn btn-primary">Start Chat</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="modal-voice" class="modal hidden">
+    <div class="modal-card">
+      <div class="modal-head">
+        <h3>Outbound Voice Call Fallback (Bonus)</h3>
+        <button class="modal-close" data-close="modal-voice">×</button>
+      </div>
+      <p class="muted">Simulates an automated IVR call in the customer's language for non-responders (Twilio-ready adapter).</p>
+      <div class="form-stack">
+        <label>Simulate Customer DTMF Response
+          <select id="vc-dtmf" class="select">
+            <option value="1">Press 1 — Reschedule next morning slot</option>
+            <option value="2">Press 2 — Reschedule next evening slot</option>
+            <option value="3">Press 3 — Send prepaid online payment link</option>
+            <option value="9">Press 9 — Escalate to human ops desk</option>
+            <option value="">No keypress (log answered call only)</option>
+          </select>
+        </label>
+        <div id="vc-preview" class="voice-preview hidden"></div>
+        <div class="modal-actions">
+          <button type="button" class="btn btn-secondary" data-close="modal-voice">Close</button>
+          <button id="btn-fire-voice" type="button" class="btn btn-primary">📞 Place Voice Call</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast hidden"></div>
+  <script src="/static/app.js"></script>
+</body>
+</html>

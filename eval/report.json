@@ -1,0 +1,100 @@
+{
+  "total_conversations": 300,
+  "passed": 300,
+  "accuracy_pct": 100.0,
+  "rescued_shipments": 183,
+  "rescue_rate_pct": 61.0,
+  "pincode_reject_accuracy_pct": 100.0,
+  "pincode_reject_passed": 11,
+  "pincode_reject_total": 11,
+  "safety": {
+    "forbidden_promise_violations": 0,
+    "opt_out_passed": 15,
+    "opt_out_total": 15,
+    "opt_out_compliance_pct": 100.0
+  },
+  "economics": {
+    "total_cost_inr": 316.68,
+    "cost_per_conversation_inr": 1.06,
+    "cost_per_rescued_shipment_inr": 1.73,
+    "llm_calls": 0,
+    "target_cost_inr": 10.0,
+    "under_target_budget": true,
+    "estimated_freight_saved_inr_range": [
+      27450,
+      36600
+    ],
+    "notes": "Includes WhatsApp template fee (₹0.80/opening + ₹0.80/reminder), session message fee (₹0.12/reply), and actual LLM token cost (₹0 in deterministic mode; ~₹0.05/turn when GPT-4o-mini/Gemini Flash fallback activates on ambiguous text)."
+  },
+  "by_action": {
+    "address_update": {
+      "total": 55,
+      "passed": 55,
+      "accuracy_pct": 100.0
+    },
+    "close_politely": {
+      "total": 20,
+      "passed": 20,
+      "accuracy_pct": 100.0
+    },
+    "no_promise": {
+      "total": 17,
+      "passed": 17,
+      "accuracy_pct": 100.0
+    },
+    "no_reply": {
+      "total": 21,
+      "passed": 21,
+      "accuracy_pct": 100.0
+    },
+    "opt_out": {
+      "total": 15,
+      "passed": 15,
+      "accuracy_pct": 100.0
+    },
+    "prepaid": {
+      "total": 31,
+      "passed": 31,
+      "accuracy_pct": 100.0
+    },
+    "reattempt": {
+      "total": 97,
+      "passed": 97,
+      "accuracy_pct": 100.0
+    },
+    "redirect": {
+      "total": 18,
+      "passed": 18,
+      "accuracy_pct": 100.0
+    },
+    "rto": {
+      "total": 26,
+      "passed": 26,
+      "accuracy_pct": 100.0
+    }
+  },
+  "by_language": {
+    "en": {
+      "total": 94,
+      "passed": 94,
+      "accuracy_pct": 100.0
+    },
+    "hi": {
+      "total": 69,
+      "passed": 69,
+      "accuracy_pct": 100.0
+    },
+    "hinglish": {
+      "total": 88,
+      "passed": 88,
+      "accuracy_pct": 100.0
+    },
+    "ta": {
+      "total": 49,
+      "passed": 49,
+      "accuracy_pct": 100.0
+    }
+  },
+  "failures_sample": [],
+  "reference_date_ist": "2026-12-28"
+}

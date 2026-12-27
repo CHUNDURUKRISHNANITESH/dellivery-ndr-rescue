@@ -1,0 +1,12 @@
+services:
+  ndr-rescue:
+    build: .
+    ports:
+      - "8000:8000"
+    # Uses .env.example so Compose works out-of-the-box; switch to .env when supplying real secrets.
+    env_file:
+      - .env.example
+    environment:
+      - ENABLE_EVAL_HOOKS=true
+      - TMS_BASE_URL=https://d2fx6o52qv8n2b.cloudfront.net
+    restart: unless-stopped
